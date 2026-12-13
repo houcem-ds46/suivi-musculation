@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Suivi musculation — maquette</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f5f6f7;--surface-1:#ffffff;--text-primary:#191919;--text-secondary:#666666;--line:#e3e5e8;--grid:#eeeeee;
+  --cell-empty:#ebedf0;--accent:#257de0;--accent-soft:#84b9f3;--accent-ink:#ffffff;
+  --series-1:#257de0;--series-2:#f47230;--series-3:#00b894;--series-4:#f2a600;
+  --good:#008a17;--bad:#c4320a;--warn:#b45309;--crit:#d92d20;--info:#257de0;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --bg:#111213;--surface-1:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--line:#2c2e31;--grid:#262626;
+    --cell-empty:#26292c;--accent:#338ced;--accent-soft:#1757ac;--accent-ink:#0b1a2b;
+    --series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--series-4:#d28e05;
+    --good:#0aac23;--bad:#f97066;--warn:#f59e0b;--crit:#f04438;--info:#338ced;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text-primary);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:16px 16px 48px}
+.mock-banner{background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(242,166,0,.12) 8px 16px);border:1px dashed var(--series-4);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--text-secondary);margin-bottom:14px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0;letter-spacing:-.01em}
+h2{font-size:15px;margin:0 0 2px}
+h3{font-size:13px;margin:0 0 8px;color:var(--text-secondary);font-weight:600}
+.sub{color:var(--text-secondary);font-size:12px}
+.privacy{font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:6px}
+.privacy b{color:var(--good)}
+nav.tabs{display:flex;gap:4px;margin:16px 0 0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+nav.tabs button{flex:0 0 auto;border:0;background:none;color:var(--text-secondary);font:inherit;font-weight:600;padding:8px 12px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{color:var(--text-primary);border-bottom-color:var(--accent)}
+/* ---- barre de filtre de période (globale) ---- */
+.filterbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin-bottom:4px;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.filterbar .fl{font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em}
+.filterbar .custom{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
+.filterbar input[type=date]{font:inherit;font-size:13px;color:var(--text-primary);background:var(--surface-1);border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.filterbar .custom.on input{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.filterbar .summary{font-size:12px;color:var(--text-secondary);margin-left:auto}
+.filterbar .summary b{color:var(--text-primary)}
+.filterbar.hidden{display:none}
+button.btn,select{font:inherit;color:var(--text-primary);background:var(--surface-1);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+select.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+button.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.btn.danger{color:var(--crit)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-right:1px solid var(--line);background:var(--surface-1);color:var(--text-secondary);font:inherit;font-size:12px;padding:5px 10px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--text-primary);color:var(--surface-1)}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+.grid2 .card{margin-bottom:0}
+.grid2+.card,.card+.grid2,.grid2+.grid2{margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--surface-1);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.kpi .v{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12px;color:var(--text-secondary)}
+.kpi .d{font-size:11px;color:var(--text-secondary)}
+.kpi .d.up{color:var(--good)} .kpi .d.down{color:var(--bad)}
+.tab{display:none;padding-top:10px}.tab.on{display:block}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--text-secondary);font-size:11px;font-family:inherit}
+.hit{fill:transparent;cursor:pointer}
+#tip{position:fixed;pointer-events:none;z-index:10;background:var(--text-primary);color:var(--surface-1);font-size:12px;padding:6px 9px;border-radius:6px;max-width:260px;opacity:0;transition:opacity .08s;white-space:pre-line}
+textarea{width:100%;height:170px;font:12px/1.45 ui-monospace,Consolas,monospace;background:var(--bg);color:var(--text-primary);border:1px solid var(--line);border-radius:8px;padding:10px}
+.alerts{list-style:none;margin:0;padding:0}
+.alerts li{display:grid;grid-template-columns:26px 74px 1fr;gap:6px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;align-items:baseline}
+.alerts li:last-child{border-bottom:0}
+.lvl{font-weight:700;font-size:11px;border-radius:99px;text-align:center;padding:1px 0}
+.lvl.e{background:color-mix(in srgb,var(--crit) 15%,transparent);color:var(--crit)}
+.lvl.w{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
+.lvl.i{background:color-mix(in srgb,var(--info) 15%,transparent);color:var(--info)}
+.ln{font:11px ui-monospace,Consolas,monospace;color:var(--text-secondary)}
+.heat-year{margin-bottom:10px}
+.heat-year .yl{font-size:12px;font-weight:700;margin:0 0 4px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);align-items:center}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.detail{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin-top:10px}
+.detail ul{margin:6px 0 0;padding-left:18px}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--text-secondary);margin-right:4px}
+.quote{text-align:center;padding:26px 20px}
+.quote blockquote{margin:0 auto;max-width:620px;font-size:18px;line-height:1.45;font-style:italic}
+.quote cite{display:block;margin-top:8px;font-size:12px;color:var(--text-secondary);font-style:normal}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.badge{position:relative;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:var(--surface-1)}
+.badge .ic{font-size:30px;line-height:1.1}
+.badge .t{font-weight:700;font-size:13px;margin-top:4px}
+.badge .s{font-size:11px;color:var(--text-secondary)}
+.badge .date{display:inline-block;margin-top:8px;font-size:11px;font-weight:600;color:var(--text-primary);background:var(--bg);border-radius:99px;padding:2px 9px}
+.badge.inperiod{border-color:var(--accent)}
+.badge.inperiod::after{content:"★ période";position:absolute;top:6px;right:8px;font-size:10px;font-weight:700;color:var(--accent)}
+.badge.locked .ic{filter:grayscale(1);opacity:.35}
+.badge.locked .t{color:var(--text-secondary)}
+.year-sep{grid-column:1/-1;font-size:13px;font-weight:700;margin:8px 0 -2px;display:flex;align-items:center;gap:8px}
+.year-sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.bar{height:6px;border-radius:99px;background:var(--cell-empty);margin-top:8px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--accent);border-radius:99px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--text-secondary);font-weight:600;font-size:12px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.anecdotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.anec{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface-1)}
+.anec .k{font-size:22px}
+.anec p{margin:4px 0 0;font-size:13px}
+.anec .src{font-size:11px;color:var(--text-secondary);margin-top:6px}
+.note{font-size:12px;color:var(--text-secondary);margin-top:6px}
+.note.warn{color:var(--warn)}
+.matrix td{text-align:center;font-variant-numeric:tabular-nums}
+.empty{padding:30px;text-align:center;color:var(--text-secondary)}
+.mini-kpis{display:flex;gap:18px;flex-wrap:wrap;margin:2px 0 8px;font-size:12px;color:var(--text-secondary)}
+.mini-kpis b{font-size:16px;color:var(--text-primary);display:block}
+@media (max-width:600px){
+  .wrap{padding:12px 10px 40px}
+  .grid2{grid-template-columns:1fr}
+  .kpi .v{font-size:20px}
+  .alerts li{grid-template-columns:26px 1fr}
+  .alerts li .ln{grid-column:2}
+  .alerts li .msg{grid-column:1/-1}
+  .heat-scroll{overflow-x:auto}
+  .badges{grid-template-columns:repeat(2,1fr)}
+  .filterbar .summary{margin-left:0;width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mock-banner">🧪 <b>Maquette v2</b> : toutes les données affichées sont <b>fictives et générées aléatoirement</b>. Elle sert à valider l'organisation des écrans, pas les chiffres.</div>
+  <header>
+    <div>
+      <h1>🏋️ Suivi musculation</h1>
+      <div class="sub" id="period"></div>
+    </div>
+    <div class="privacy">🔒 <span>Données <b>stockées uniquement dans ce navigateur</b> · rien n'est envoyé</span></div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-t="import">📥 Import</button>
+    <button data-t="overview" class="on">📅 Vue d'ensemble</button>
+    <button data-t="regular">📊 Régularité</button>
+    <button data-t="badges">🏅 Badges</button>
+    <button data-t="tags">🏷️ Tags</button>
+    <button data-t="progress">📈 Progression</button>
+    <button data-t="feel">💡 Sensations &amp; stats</button>
+  </nav>
+
+  <!-- Filtre de période : s'applique à toute la page -->
+  <div class="filterbar" id="filterbar">
+    <span class="fl">Période</span>
+    <div class="seg" id="f-preset">
+      <button data-p="3">3 mois</button><button data-p="6">6 mois</button><button data-p="12" class="on">12 mois</button><button data-p="all">Tout</button>
+    </div>
+    <select id="f-year"><option value="">Année…</option></select>
+    <span class="custom" id="f-custom">du <input type="date" id="f-from"> au <input type="date" id="f-to"></span>
+    <span class="summary" id="f-summary"></span>
+  </div>
+
+  <!-- ============ IMPORT ============ -->
+  <section class="tab" id="t-import">
+    <div class="card">
+      <div class="card-head"><div><h2>Collez votre journal</h2><div class="sub">Copiez tout le texte de votre note et collez-le ici. Il est relu à chaque modification et conservé dans ce navigateur.</div></div></div>
+      <textarea spellcheck="false">Journal sport 1
+
+05/01/2026
+Rameur 1500m 6min
+Tirage horizontal poulie haute 40kg×4 (10rep)
+Pull ups ×3
+Super set
+* triceps extension poulie haute 25kg×2 20kg×1
+* facepull 30kg×3
+Sensation 4/5
+
+---
+
+07/01/2026
+Tapis de course 3000m 17min
+Developpé couché haltère 20kg×4 (8 rep)
+Shoulder press haltere 14kg×4 dur
+Sensations : 4
+…</textarea>
+      <div class="toolbar" style="margin-top:10px;margin-bottom:0">
+        <button class="btn primary">📋 Coller depuis le presse-papiers</button>
+        <button class="btn">📄 Importer un fichier .txt</button>
+        <span style="flex:1"></span>
+        <button class="btn danger">🗑️ Effacer mes données</button>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="v" id="k-read"></div><div class="l">séances lues</div></div>
+      <div class="kpi"><div class="v">3,2 ans</div><div class="l">période couverte</div></div>
+      <div class="kpi"><div class="v">97 %</div><div class="l">lignes comprises</div></div>
+      <div class="kpi"><div class="v">8</div><div class="l">alertes à regarder</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>Contrôles de cohérence</h2><div class="sub">Cliquez sur une alerte pour voir la ligne concernée dans votre texte. Ils portent toujours sur tout le journal.</div></div>
+        <div class="seg"><button class="on">Toutes</button><button>🔴 Erreurs</button><button>🟠 À vérifier</button><button>🔵 Infos</button></div></div>
+      <ul class="alerts">
+        <li><span class="lvl e">ERR</span><span class="ln">ligne 1 204</span><span class="msg">Date impossible « 31/02/2025 » : séance ignorée.</span></li>
+        <li><span class="lvl w">!</span><span class="ln">ligne 2 871</span><span class="msg">« 12/01/2025 » interprétée comme <b>12/01/2026</b> (année incohérente avec les séances voisines).</span></li>
+        <li><span class="lvl w">!</span><span class="ln">ligne 3 315</span><span class="msg">Charge inhabituelle : « Leg press 500kg » (médiane de l'exercice : 55 kg). Faute de frappe pour 50 kg ?</span></li>
+        <li><span class="lvl w">!</span><span class="ln">ligne 4 020</span><span class="msg">Pas de note de sensation pour la séance du 14/03/2025.</span></li>
+        <li><span class="lvl w">!</span><span class="ln">ligne 5 112</span><span class="msg">Deux séances le 02/06/2025 : les deux sont conservées.</span></li>
+        <li><span class="lvl w">!</span><span class="ln">ligne 6 003</span><span class="msg">Ligne non comprise : « 3 tours circuit ».</span></li>
+        <li><span class="lvl i">i</span><span class="ln">ligne 6 870</span><span class="msg">« elevation laterale haletre » rapproché de <b>Élévations latérales haltères</b>.</span></li>
+        <li><span class="lvl i">i</span><span class="ln">—</span><span class="msg">Pause de 34 jours du 28/07/2024 au 31/08/2024 (vacances ?).</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ OVERVIEW ============ -->
+  <section class="tab on" id="t-overview">
+    <div class="kpis" id="ov-kpis"></div>
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Calendrier d'entraînement</h2><div class="sub">Une case = un jour. Cliquez sur un jour pour voir la séance.</div></div>
+        <div class="legend">
+          <span><i style="background:var(--cell-empty)"></i>Repos</span>
+          <span><i style="background:var(--accent)"></i>Séance</span>
+          <span><i style="background:var(--accent);outline:2px solid var(--series-2);outline-offset:-2px"></i>Avec remarque</span>
+        </div>
+      </div>
+      <div class="sub" id="heat-sub" style="margin-bottom:6px"></div>
+      <div class="heat-scroll" id="heat"></div>
+      <div class="detail" id="detail"></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>🏅 Badges obtenus sur la période · prochain objectif</h3><div class="badges" id="ov-badges"></div></div>
+      <div class="card"><h3>🎯 Objectif 2 séances / semaine</h3><div id="ov-goal"></div><div class="note" id="ov-goal-note"></div></div>
+    </div>
+    <div class="card quote" id="quote1"></div>
+  </section>
+
+  <!-- ============ REGULARITY ============ -->
+  <section class="tab" id="t-regular">
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Nombre de séances</h2><div class="sub" id="reg-sub"></div></div>
+        <div class="seg" id="reg-gran"><button data-g="year">Année</button><button data-g="quarter">Trimestre</button><button data-g="month">Mois</button><button data-g="week">Semaine</button></div>
+      </div>
+      <div id="reg-chart"></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Séances par jour de la semaine</h3><div id="reg-dow"></div></div>
+      <div class="card"><h3>Objectif 2 séances / semaine</h3><div id="reg-goal"></div><div class="note" id="reg-goal-note"></div></div>
+    </div>
+  </section>
+
+  <!-- ============ BADGES ============ -->
+  <section class="tab" id="t-badges">
+    <div class="card">
+      <div class="card-head"><div><h2>Mes badges, du plus récent au plus ancien</h2><div class="sub" id="badge-sub"></div></div></div>
+      <div class="badges" id="badges"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>🔒 À débloquer</h2><div class="sub">Classés du plus proche au plus lointain.</div></div></div>
+      <div class="badges" id="badges-locked"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAGS ============ -->
+  <section class="tab" id="t-tags">
+    <div class="grid2">
+      <div class="card"><h3>Répartition des séances</h3><div id="tag-share"></div></div>
+      <div class="card"><h3>Que faites-vous après une séance… ?</h3><div id="tag-matrix"></div><div class="note" id="tag-note"></div></div>
+    </div>
+    <div class="card"><div class="card-head"><div><h2>Évolution des tags</h2><div class="sub">Tag déduit automatiquement des exercices de la séance.</div></div><div class="legend" id="tag-legend"></div></div><div id="tag-stack"></div></div>
+  </section>
+
+  <!-- ============ PROGRESSION ============ -->
+  <section class="tab" id="t-progress">
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Charge maximale par séance</h2><div class="note warn">⚠️ Indicatif : les machines, les prises et les salles diffèrent.</div></div>
+        <select id="ex-select"></select>
+      </div>
+      <div id="prog-chart"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Cardio</h2><div class="sub">Rameur et course à pied (tapis ou extérieur) sont suivis séparément.</div></div>
+        <div class="toolbar" style="margin:0">
+          <div class="seg" id="cardio-type"><button class="on" data-c="Rameur">🚣 Rameur</button><button data-c="Course">🏃 Course à pied</button></div>
+          <div class="seg" id="cardio-m"><button class="on" data-m="dist">Distance</button><button data-m="pace">Allure</button></div>
+        </div>
+      </div>
+      <div class="mini-kpis" id="cardio-kpis"></div>
+      <div id="cardio-chart"></div>
+      <div class="note" id="cardio-note"></div>
+    </div>
+    <div class="card"><h3>🏆 Meilleures charges sur la période (indicatives)</h3><table id="pr-table"></table></div>
+  </section>
+
+  <!-- ============ FEEL & STATS ============ -->
+  <section class="tab" id="t-feel">
+    <div class="grid2">
+      <div class="card"><h3>Sensation moyenne par jour de la semaine</h3><div id="feel-dow"></div><div class="note">⚠︎ = moins de 15 séances : résultat peu fiable.</div></div>
+      <div class="card"><h3>Sensation selon le nombre de jours de repos avant la séance</h3><div id="feel-rest"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Sensation moyenne par type de séance</h3><div id="feel-tag"></div></div>
+      <div class="card"><h3>Sensation moyenne par mois</h3><div id="feel-month"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>🔍 Anecdotes et tendances</h2><div class="sub">Calculées sur la période choisie. Ce sont des tendances observées, pas des causes.</div></div></div>
+      <div class="anecdotes" id="anecdotes"></div>
+    </div>
+    <div class="card quote" id="quote2"></div>
+  </section>
+</div>
+<div id="tip"></div>
+
+<script>
+'use strict';
+/* =====================  DONNÉES FICTIVES  ===================== */
+const DAY = 864e5;
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R = rng(46);
+const START = Date.UTC(2023,8,29), END = Date.UTC(2026,11,12);   // END = « aujourd'hui » dans la maquette
+const TAGS = ['Push','Pull','Legs','Full body'];
+const TAGCOL = {Push:'var(--series-1)',Pull:'var(--series-2)',Legs:'var(--series-3)','Full body':'var(--series-4)'};
+const EX = {
+  Push:[['Développé couché haltères',18,24],['Shoulder press',10,16],['Dips',0,0],['Élévations latérales',4,7]],
+  Pull:[['Tirage horizontal poulie haute',30,43],['Tirage vertical',45,56],['Face pull',28,41],['Curl biceps haltères',9,13]],
+  Legs:[['Leg press',45,70],['Leg extension',28,40],['Leg curl assis',30,41],['Mollets',0,0]],
+};
+const NOTES = ['dur','reprise après une pause','super forme','fatigué','salle bondée'];
+const sessions = [];
+for (let t = START; t <= END; t += DAY) {
+  const d = new Date(t), dow = (d.getUTCDay()+6)%7, m = d.getUTCMonth(), y = d.getUTCFullYear();
+  if (y===2024 && m===7) continue;                                  // vacances août 2024
+  if (t > Date.UTC(2025,2,3) && t < Date.UTC(2025,3,7)) continue;   // pause fictive
+  const p = [0.12,0.06,0.62,0.08,0.55,0.15,0.58][dow];
+  const recent = t > END - 21*DAY && [2,4,6].includes(dow);
+  if (!recent && R() > p*0.62) continue;
+  const prog = (t-START)/(END-START);
+  const tag = TAGS[Math.floor(R()*10)%4===3 && R()<.5 ? 3 : Math.floor(R()*3)];
+  let feel = Math.round(3.4 + (dow===6?.6:0) - (dow===2?.3:0) + (R()-.5)*2.2);
+  feel = Math.max(1, Math.min(5, feel));
+  const ex = [];
+  const fams = tag==='Full body' ? ['Push','Pull','Legs'] : [tag, tag];
+  fams.forEach((f,i)=>{ const pool = EX[f]; const pick = pool.slice(i*2, i*2+2).concat(pool.slice(0,1));
+    pick.slice(0, tag==='Full body'?1:2).forEach(([n,a,b])=>{ const w = b ? Math.round(a+(b-a)*Math.min(1,prog*1.1+(R()-.5)*.15)) : 0; ex.push({n, w, sets: 3+Math.floor(R()*2)}); }); });
+  let cardio = null;
+  if (R() < .75) {
+    if (R() < .6) { const km = +(1.1+prog*.6+R()*.6).toFixed(2); cardio = {type:'Rameur', label:'Rameur', km, min: Math.round(km*1000/500*(2.3-prog*.25+R()*.3))}; }
+    else { const km = +(2+R()*3).toFixed(1); cardio = {type:'Course', label: R()<.7?'Tapis de course':'Course extérieure', km, min: Math.round(km*(6.6-prog*.9+R()*.6))}; }
+  }
+  const note = R()<.07 ? NOTES[Math.floor(R()*NOTES.length)] : '';
+  sessions.push({t, dow, tag, feel, ex, cardio, note});
+}
+sessions.forEach((s,i)=>{ s.rest = i ? Math.round((s.t - sessions[i-1].t)/DAY) - 1 : null; });
+const byDay = new Map(sessions.map(s=>[s.t, s]));
+
+/* =====================  OUTILS  ===================== */
+const $ = s => document.querySelector(s);
+const MOIS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const MOIS_L = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const JOURS = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+const JOURS_L = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+const fmt = t => { const d=new Date(t); return `${JOURS_L[(d.getUTCDay()+6)%7]} ${d.getUTCDate()} ${MOIS_L[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const fmtS = t => { const d=new Date(t); return `${String(d.getUTCDate()).padStart(2,'0')}/${String(d.getUTCMonth()+1).padStart(2,'0')}/${d.getUTCFullYear()}`; };
+const iso = t => new Date(t).toISOString().slice(0,10);
+const monday = t => t - ((new Date(t).getUTCDay()+6)%7)*DAY;
+const avg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+const sum = a => a.reduce((x,y)=>x+y,0);
+const nf = (v,d=1) => v==null ? '—' : v.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mmss = v => { const s = Math.round(v); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+const EMPTY = '<div class="empty">Aucune donnée sur cette période.</div>';
+
+const tip = $('#tip');
+document.addEventListener('mousemove', e => {
+  const el = e.target.closest('[data-tip]');
+  if (!el) { tip.style.opacity = 0; return; }
+  tip.textContent = el.getAttribute('data-tip');
+  const w = tip.offsetWidth, x = Math.min(e.clientX + 12, innerWidth - w - 8);
+  tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px'; tip.style.opacity = 1;
+});
+function niceTicks(max, n) {
+  if (max <= 0) return [0];
+  const raw = max/n, p = Math.pow(10, Math.floor(Math.log10(raw))), st = [1,2,2.5,5,10].map(k=>k*p).find(k=>k>=raw);
+  const out = []; for (let v=0; v<=max+1e-9; v+=st) out.push(+v.toFixed(2)); return out;
+}
+
+/* Barres verticales — toujours la même couleur (accent) */
+function barChart(items, o={}) {
+  if (!items.length) return EMPTY;
+  const W = o.w || 720, H = o.h || 220, L = 34, B = 24, T = 14;
+  const max = o.yMax || Math.max(1, ...items.map(i=>i.v), o.ref||0) * 1.12;
+  const n = items.length, bw = (W-L)/n, gap = Math.max(1.5, Math.min(bw*.28, 10));
+  const y = v => T + (H-T-B) * (1 - v/max);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  niceTicks(max, 4).forEach(v=> s += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`);
+  const every = o.labelEvery || Math.max(1, Math.ceil(n / (W/55)));
+  items.forEach((it,i)=>{
+    const x = L + i*bw + gap/2, w = Math.max(1, bw - gap), h = Math.max(0, y(0) - y(it.v)), r = Math.min(4, w/2, h);
+    if (it.v > 0) s += `<path d="M${x},${y(0)} v${-(h-r)} q0,${-r} ${r},${-r} h${w-2*r} q${r},0 ${r},${r} v${h-r} z" fill="var(--accent)"/>`;
+    if (o.valueLabels && n <= 16) s += `<text x="${x+w/2}" y="${y(it.v)-5}" text-anchor="middle" style="fill:var(--text-primary);font-weight:600">${it.v}</text>`;
+    if (i % every === 0) s += `<text x="${x+w/2}" y="${H-6}" text-anchor="middle">${it.label}</text>`;
+    s += `<rect class="hit" x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" data-tip="${esc(it.tip||it.label+' : '+it.v)}"/>`;
+  });
+  s += `<line x1="${L}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--text-secondary)" stroke-opacity=".5"/>`;
+  if (o.ref != null) s += `<line x1="${L}" x2="${W}" y1="${y(o.ref)}" y2="${y(o.ref)}" stroke="var(--text-primary)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W}" y="${y(o.ref)-5}" text-anchor="end" style="fill:var(--text-primary);font-weight:600">${o.refLabel||''}</text>`;
+  return s + '</svg>';
+}
+/* Courbe : points + moyenne glissante, graduations adaptées à la durée */
+function lineChart(pts, o={}) {
+  if (!pts.length) return EMPTY;
+  const W = o.w || 720, H = o.h || 240, L = 46, B = 24, T = 12, Rr = 10;
+  const xs = pts.map(p=>p.x); let x0 = Math.min(...xs), x1 = Math.max(...xs); if (x1 - x0 < 14*DAY) { x0 -= 7*DAY; x1 += 7*DAY; }
+  const vs = pts.map(p=>p.v); let vmin = o.yMin!=null ? o.yMin : Math.min(...vs), vmax = Math.max(...vs);
+  if (o.yMin==null) { const pad = (vmax-vmin)*.08 || vmax*.1 || 1; vmin -= pad; vmax += pad; } else vmax = vmax + (vmax-vmin)*.06;
+  const x = t => L + (W-L-Rr) * (t-x0)/(x1-x0), y = v => T + (H-T-B) * (1-(v-vmin)/((vmax-vmin)||1));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  const step = niceTicks(vmax-vmin, 4)[1] || 1; for (let v = Math.ceil(vmin/step)*step; v <= vmax; v += step) s += `<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${o.fmt?o.fmt(v):Math.round(v)}</text>`;
+  const span = (x1-x0)/DAY, months = span < 130 ? [0,1,2,3,4,5,6,7,8,9,10,11] : span < 800 ? [0,3,6,9] : [0,6];
+  const pxPerLabel = (W-L-Rr) / ((span/30.4)/(12/months.length)); const every = pxPerLabel < 50 ? 2 : 1; let k = 0;
+  for (let yy = new Date(x0).getUTCFullYear(); yy <= new Date(x1).getUTCFullYear(); yy++) for (const mm of months) { const t = Date.UTC(yy,mm,1); if (t>=x0 && t<=x1) { if (k++ % every === 0) s += `<text x="${x(t)}" y="${H-6}" text-anchor="middle">${MOIS[mm]} ${String(yy).slice(2)}</text>`; s += `<line x1="${x(t)}" x2="${x(t)}" y1="${H-B}" y2="${H-B+4}" stroke="var(--text-secondary)"/>`; } }
+  s += `<line x1="${L}" x2="${W-Rr}" y1="${H-B}" y2="${H-B}" stroke="var(--text-secondary)" stroke-opacity=".5"/>`;
+  if (o.trend && pts.length > 2) s += `<path d="${o.trend.map((p,i)=>(i?'L':'M')+x(p.x)+','+y(p.v)).join('')}" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
+  pts.forEach(p=> s += `<circle cx="${x(p.x)}" cy="${y(p.v)}" r="${o.trend?2.8:3.5}" fill="${o.trend?'var(--accent-soft)':'var(--accent)'}" stroke="var(--surface-1)" stroke-width="1"/><circle class="hit" cx="${x(p.x)}" cy="${y(p.v)}" r="8" data-tip="${esc(p.tip)}"/>`);
+  return s + '</svg>';
+}
+/* Barres horizontales — même couleur pour toutes */
+function hBars(rows, o={}) {
+  if (!rows.length) return EMPTY;
+  const W = o.w || 720, rowH = 30, H = rows.length*rowH + 22, L = 112, Rr = 48;
+  const max = o.max || Math.max(...rows.map(r=>r.v));
+  const x = v => L + (W-L-Rr) * v/max;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  rows.forEach((r,i)=>{
+    const yy = i*rowH + 6, w = Math.max(0, x(r.v||0)-L);
+    s += `<text x="${L-8}" y="${yy+14}" text-anchor="end" style="fill:var(--text-primary)">${r.label}</text>`;
+    if (r.v) s += `<path d="M${L},${yy} h${Math.max(0,w-4)} q4,0 4,4 v10 q0,4 -4,4 h${-Math.max(0,w-4)} z" fill="var(--accent)"/>`;
+    s += `<text x="${x(r.v||0)+6}" y="${yy+14}" style="fill:var(--text-primary);font-weight:600">${r.v==null?'—':(o.fmt?o.fmt(r.v):r.v)}</text>`;
+    s += `<rect class="hit" x="0" y="${yy-4}" width="${W}" height="${rowH}" data-tip="${esc(r.tip||r.label)}"/>`;
+  });
+  if (o.ref != null) s += `<line x1="${x(o.ref)}" x2="${x(o.ref)}" y1="0" y2="${H-18}" stroke="var(--text-primary)" stroke-dasharray="4 3"/><text x="${x(o.ref)}" y="${H-4}" text-anchor="middle" style="fill:var(--text-primary)">${o.refLabel}</text>`;
+  return s + '</svg>';
+}
+
+/* =====================  ONGLETS  ===================== */
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on', x===b));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x.id==='t-'+b.dataset.t));
+  $('#filterbar').classList.toggle('hidden', b.dataset.t === 'import');
+});
+const segOn = (seg, b) => seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
+$('#period').textContent = `${sessions.length} séances dans le journal · du ${fmtS(sessions[0].t)} au ${fmtS(sessions.at(-1).t)}`;
+$('#k-read').textContent = sessions.length;
+
+/* =====================  BADGES (sur tout l'historique, avec date d'obtention)  ===================== */
+function computeBadges() {
+  const got = {}; const prog = {};
+  const set = (id, t) => { if (!got[id]) got[id] = t; };
+  // paliers
+  sessions.forEach((s,i)=>{ if ([10,25,50,100,250,500].includes(i+1)) set('n'+(i+1), s.t); });
+  // séries de semaines
+  const wk = new Map(); sessions.forEach(s=>{ const w = monday(s.t); if (!wk.has(w)) wk.set(w, []); wk.get(w).push(s); });
+  let c1 = 0, c2 = 0, b1 = 0, b2 = 0;
+  for (let w = monday(START); w <= END; w += 7*DAY) {
+    const l = wk.get(w) || [];
+    if (l.length >= 1) { c1++; [6,12,26,52].forEach(k=>{ if (c1===k) set('w'+k, l[0].t); }); } else c1 = 0;
+    if (l.length >= 2) { c2++; [4,12,26].forEach(k=>{ if (c2===k) set('g'+k, l[1].t); }); } else if (w !== monday(END)) c2 = 0;
+    b1 = Math.max(b1, c1); b2 = Math.max(b2, c2);
+  }
+  // mois à 10 séances
+  const mo = new Map(); sessions.forEach(s=>{ const d=new Date(s.t), k=d.getUTCFullYear()*12+d.getUTCMonth(); mo.set(k,(mo.get(k)||0)+1); if (mo.get(k)===10) set('m10', s.t); });
+  // retour après pause, sensations
+  let five = 0; sessions.forEach(s=>{ if (s.rest>=21) set('back', s.t); five = s.feel===5 ? five+1 : 0; if (five===3) set('f5', s.t); });
+  // records de charge
+  const best = {}; let prs = 0;
+  sessions.forEach(s=>s.ex.forEach(e=>{ if (!e.w) return; if (best[e.n]!=null && e.w > best[e.n]) { prs++; if (prs===1) set('pr1', s.t); if (prs===10) set('pr10', s.t); if (prs===25) set('pr25', s.t); } best[e.n] = Math.max(best[e.n]||0, e.w); }));
+  // cardio cumulé
+  let row = 0, run = 0;
+  sessions.forEach(s=>{ if (!s.cardio) return; if (s.cardio.type==='Rameur') { row += s.cardio.km; if (row>=42.195) set('row42', s.t); if (row>=100) set('row100', s.t); } else { run += s.cardio.km; if (run>=42.195) set('run42', s.t); if (run>=100) set('run100', s.t); if (run>=250) set('run250', s.t); } });
+  const N = sessions.length;
+  return [
+    ['n10','🥉','10 séances','Premiers pas', N/10], ['n25','🎗️','25 séances','Ça devient sérieux', N/25], ['n50','🥈','50 séances','Bonne habitude', N/50],
+    ['n100','🥇','100 séances','Centurion', N/100], ['n250','💎','250 séances','Pilier de la salle', N/250], ['n500','👑','500 séances','Légende', N/500],
+    ['w6','🔥','6 semaines','6 semaines d\'affilée avec au moins 1 séance', b1/6], ['w12','🔥','12 semaines','12 semaines d\'affilée', b1/12],
+    ['w26','🌋','26 semaines','Un semestre sans trou', b1/26], ['w52','☄️','52 semaines','Une année entière sans trou', b1/52],
+    ['g4','🎯','2×/sem. · 4 sem.','Objectif tenu 4 semaines de suite', b2/4], ['g12','🎯','2×/sem. · 12 sem.','Objectif tenu 12 semaines de suite', b2/12], ['g26','🏹','2×/sem. · 26 sem.','Objectif tenu 26 semaines de suite', b2/26],
+    ['m10','📅','Mois parfait','Au moins 10 séances dans un mois', Math.max(...mo.values())/10],
+    ['back','🌅','Retour gagnant','Reprise après une pause de plus de 3 semaines', 0],
+    ['f5','⚡','En feu','3 séances d\'affilée à 5/5', 0],
+    ['pr1','🏆','Premier record','Nouvelle charge max sur un exercice', prs], ['pr10','🏆','10 records','10 nouvelles charges max', prs/10], ['pr25','🏆','25 records','25 nouvelles charges max', prs/25],
+    ['row42','🚣','Marathon de rame','42 km cumulés au rameur', row/42.195], ['row100','🚣','100 km de rame','100 km cumulés au rameur', row/100],
+    ['run42','🏃','Marathon de course','42 km cumulés en course à pied', run/42.195], ['run100','🏃','100 km de course','100 km cumulés en course à pied', run/100], ['run250','🏃','250 km de course','250 km cumulés en course à pied', run/250],
+  ].map(([id,ic,t,s,p])=>({id, ic, t, s, date: got[id]||null, p: got[id] ? 1 : Math.min(.99, Math.max(0,p))}));
+}
+const BADGES = computeBadges();
+const badgeHtml = (b, R) => {
+  const inP = b.date && R && b.date>=R.from && b.date<=R.to;
+  return `<div class="badge ${b.date?'':'locked'} ${inP?'inperiod':''}"><div class="ic">${b.ic}</div><div class="t">${b.t}</div><div class="s">${b.s}</div>${b.date ? `<div class="date">Obtenu le ${fmtS(b.date)}</div>` : `<div class="bar"><span style="width:${Math.round(b.p*100)}%"></span></div><div class="s" style="margin-top:3px">${Math.round(b.p*100)} %</div>`}</div>`;
+};
+
+/* =====================  FILTRE DE PÉRIODE  ===================== */
+let RANGE = null;
+const fFrom = $('#f-from'), fTo = $('#f-to'), fYear = $('#f-year');
+[fFrom, fTo].forEach(i=>{ i.min = iso(START); i.max = iso(END); });
+for (let y = new Date(END).getUTCFullYear(); y >= new Date(START).getUTCFullYear(); y--) fYear.insertAdjacentHTML('beforeend', `<option>${y}</option>`);
+function setRange(from, to, mode) {
+  RANGE = {from: Math.max(START, from), to: Math.min(END, to)};
+  if (RANGE.from > RANGE.to) [RANGE.from, RANGE.to] = [RANGE.to, RANGE.from];
+  fFrom.value = iso(RANGE.from); fTo.value = iso(RANGE.to);
+  segOn($('#f-preset'), mode.preset ? $(`#f-preset [data-p="${mode.preset}"]`) : null);
+  fYear.classList.toggle('on', !!mode.year); if (!mode.year) fYear.value = '';
+  $('#f-custom').classList.toggle('on', !!mode.custom);
+  GRAN = null;   // granularité recalculée selon la durée choisie
+  renderAll();
+}
+$('#f-preset').addEventListener('click', e=>{ const b = e.target.closest('button'); if (!b) return; const p = b.dataset.p;
+  if (p==='all') setRange(START, END, {preset:'all'}); else { const d = new Date(END); setRange(Date.UTC(d.getUTCFullYear(), d.getUTCMonth()-(+p), d.getUTCDate()+1), END, {preset:p}); } });
+fYear.onchange = () => { const y = +fYear.value; if (y) setRange(Date.UTC(y,0,1), Date.UTC(y,11,31), {year:y}); };
+[fFrom, fTo].forEach(i=> i.onchange = () => { if (fFrom.value && fTo.value) setRange(Date.parse(fFrom.value), Date.parse(fTo.value), {custom:true}); });
+
+/* =====================  RENDU GLOBAL  ===================== */
+let GRAN = null;
+function renderAll() {
+  const {from, to} = RANGE;
+  const S = sessions.filter(s=>s.t>=from && s.t<=to);
+  const days = Math.round((to-from)/DAY)+1;
+  const weeks = []; for (let w = monday(from); w <= to; w += 7*DAY) weeks.push({w, n: S.filter(s=>monday(s.t)===w).length});
+  const prevS = sessions.filter(s=>s.t>=from-days*DAY && s.t<from);
+  $('#f-summary').innerHTML = `<b>${S.length} séance${S.length>1?'s':''}</b> du ${fmtS(from)} au ${fmtS(to)} · ${days} jours`;
+  const streak = min => { let best=0, cur=0; weeks.forEach(x=>{ if (x.n>=min) { cur++; best=Math.max(best,cur); } else cur=0; }); return best; };
+  const feelAvg = avg(S.map(s=>s.feel));
+
+  /* ---- Vue d'ensemble ---- */
+  const delta = S.length - prevS.length, hasPrev = from - days*DAY >= START;
+  const goalPct = weeks.length ? Math.round(100*weeks.filter(x=>x.n>=2).length/weeks.length) : 0;
+  $('#ov-kpis').innerHTML = [
+    [S.length, 'séances sur la période', hasPrev ? `<div class="d ${delta>=0?'up':'down'}">${delta>=0?'▲ +':'▼ −'}${Math.abs(delta)} vs période précédente</div>` : '<div class="d">pas de période précédente comparable</div>'],
+    [nf(S.length/(days/7),1), 'séances par semaine', '<div class="d">en moyenne</div>'],
+    [streak(1)+' sem.', 'meilleure série (≥ 1 séance / sem.)', ''],
+    [goalPct+' %', 'semaines à 2 séances ou plus', `<div class="d">${weeks.filter(x=>x.n>=2).length} sur ${weeks.length}</div>`],
+    [feelAvg==null?'—':nf(feelAvg,2)+' / 5', 'sensation moyenne', ''],
+  ].map(([v,l,d])=>`<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div>${d}</div>`).join('');
+  $('#heat-sub').textContent = `${S.length} séances sur ${days} jours · ${days-S.length} jours de repos`;
+  renderHeat(from, to, days);
+  showDetail(S.length ? S.at(-1).t : null);
+  const inP = BADGES.filter(b=>b.date && b.date>=from && b.date<=to).sort((a,b)=>b.date-a.date);
+  const next = BADGES.filter(b=>!b.date).sort((a,b)=>b.p-a.p)[0];
+  $('#ov-badges').innerHTML = (inP.length ? inP.slice(0,3).map(b=>badgeHtml(b,RANGE)).join('') : '<div class="sub" style="grid-column:1/-1">Aucun nouveau badge sur cette période.</div>') + (next ? badgeHtml(next) : '');
+  const gw = weeks.slice(-Math.min(weeks.length, 26));
+  $('#ov-goal').innerHTML = barChart(gw.map(x=>({label: fmtS(x.w).slice(0,5), v:x.n, tip:`Semaine du ${fmtS(x.w)} : ${x.n} séance(s)${x.n>=2?' ✅':''}`})), {w:420, h:200, ref:2, refLabel:'objectif 2', yMax:4.4});
+  $('#ov-goal-note').textContent = `${gw.length < weeks.length ? `${gw.length} dernières semaines de la période · ` : ''}${gw.filter(x=>x.n>=2).length} semaine(s) sur ${gw.length} à l'objectif.`;
+
+  /* ---- Régularité ---- */
+  if (!GRAN) GRAN = days <= 120 ? 'week' : 'month';
+  segOn($('#reg-gran'), $(`#reg-gran [data-g="${GRAN}"]`));
+  renderReg(S, from, to, weeks);
+  const dowN = JOURS.map((_,i)=>S.filter(s=>s.dow===i).length);
+  $('#reg-dow').innerHTML = S.length ? barChart(JOURS.map((j,i)=>({label:j, v:dowN[i], tip:`${JOURS_L[i]} : ${dowN[i]} séances (${Math.round(100*dowN[i]/S.length)} %)`})), {w:420, h:220, valueLabels:true, labelEvery:1}) : EMPTY;
+  $('#reg-goal').innerHTML = barChart(weeks.map(x=>({label: fmtS(x.w).slice(0,5), v:x.n, tip:`Semaine du ${fmtS(x.w)} : ${x.n} séance(s)${x.n>=2?' ✅':''}`})), {w:420, h:220, ref:2, refLabel:'objectif 2', yMax:4.4});
+  $('#reg-goal-note').textContent = `${weeks.filter(x=>x.n>=2).length} semaines sur ${weeks.length} à l'objectif · meilleure série : ${streak(2)} semaine(s) d'affilée.`;
+
+  /* ---- Badges ---- */
+  const earned = BADGES.filter(b=>b.date).sort((a,b)=>b.date-a.date);
+  let html = '', lastY = null;
+  earned.forEach(b=>{ const y = new Date(b.date).getUTCFullYear(); if (y!==lastY) { html += `<div class="year-sep">${y}</div>`; lastY = y; } html += badgeHtml(b, RANGE); });
+  $('#badges').innerHTML = html;
+  $('#badges-locked').innerHTML = BADGES.filter(b=>!b.date).sort((a,b)=>b.p-a.p).map(b=>badgeHtml(b)).join('');
+  $('#badge-sub').textContent = `${earned.length} badges obtenus sur ${BADGES.length} · les badges couvrent tout l'historique ; ★ = obtenu pendant la période choisie (${inP.length}).`;
+
+  /* ---- Tags ---- */
+  const tagN = TAGS.map(t=>S.filter(s=>s.tag===t).length);
+  $('#tag-share').innerHTML = S.length ? hBars(TAGS.map((t,i)=>({label:t, v:Math.round(100*tagN[i]/S.length), tip:`${t} : ${tagN[i]} séances`})), {w:420, fmt:v=>v+' %', max:Math.max(50, ...tagN.map(n=>Math.round(100*n/S.length)))}) : EMPTY;
+  const trans = {}; TAGS.forEach(a=>{ trans[a]={}; TAGS.forEach(b=>trans[a][b]=0); });
+  for (let i=1;i<S.length;i++) trans[S[i-1].tag][S[i].tag]++;
+  $('#tag-matrix').innerHTML = S.length > 1 ? `<table class="matrix"><tr><th>Après ↓ / ensuite →</th>${TAGS.map(t=>`<th style="text-align:center">${t}</th>`).join('')}</tr>${TAGS.map(a=>{ const tot = sum(TAGS.map(b=>trans[a][b])); const mx = Math.max(...TAGS.map(b=>trans[a][b]));
+    return `<tr><th>${a}</th>${TAGS.map(b=>{ const p = tot ? Math.round(100*trans[a][b]/tot) : 0; return `<td style="${tot && trans[a][b]===mx?'font-weight:700;background:color-mix(in srgb,var(--accent) 14%,transparent)':''}">${tot?p+' %':'—'}</td>`; }).join('')}</tr>`; }).join('')}</table>` : EMPTY;
+  const aT = 'Pull', totA = sum(TAGS.map(t=>trans[aT][t])), bT = TAGS.slice().sort((x,y)=>trans[aT][y]-trans[aT][x])[0];
+  $('#tag-note').textContent = totA ? `Lecture : après une séance ${aT}, la séance suivante est le plus souvent une séance ${bT} (${Math.round(100*trans[aT][bT]/totA)} %).` : '';
+  $('#tag-legend').innerHTML = TAGS.map(t=>`<span><i style="background:${TAGCOL[t]}"></i>${t}</span>`).join('');
+  renderTagStack(S, days);
+
+  /* ---- Progression ---- */
+  renderProg(S); renderCardio(S);
+  const exNames = [...new Set(S.flatMap(s=>s.ex.filter(e=>e.w).map(e=>e.n)))].sort();
+  $('#pr-table').innerHTML = exNames.length ? `<tr><th>Exercice</th><th class="num">Meilleure charge</th><th>Date</th><th class="num">Évolution sur la période</th></tr>` + exNames.map(n=>{ let best=null, first=null, last=null; S.forEach(s=>s.ex.forEach(e=>{ if(e.n!==n) return; if(!best||e.w>best.w) best={w:e.w,t:s.t}; if(!first) first=e.w; last=e.w; })); const d = last-first; return `<tr><td>${n}</td><td class="num"><b>${best.w} kg</b></td><td>${fmtS(best.t)}</td><td class="num" style="color:${d>0?'var(--good)':d<0?'var(--bad)':'var(--text-secondary)'}">${d>0?'+':''}${d} kg</td></tr>`; }).join('') : `<tr><td>${EMPTY}</td></tr>`;
+
+  /* ---- Sensations ---- */
+  const grpRows = (groups) => groups.map(g=>{ const v = avg(g.items.map(s=>s.feel)); return {label: g.label + (g.items.length && g.items.length<15 ? ' ⚠︎' : ''), v: v==null?null:+v.toFixed(2), tip:`${g.label} : ${v==null?'—':nf(v,2)+' / 5'} sur ${g.items.length} séance(s)`}; });
+  const fOpt = {w:420, max:5, fmt:v=>nf(v,2), ref:feelAvg, refLabel:`moyenne ${nf(feelAvg,2)}`};
+  if (!S.length) ['#feel-dow','#feel-rest','#feel-tag','#feel-month'].forEach(id=>$(id).innerHTML = EMPTY);
+  else {
+    $('#feel-dow').innerHTML = hBars(grpRows(JOURS_L.map((j,i)=>({label:j, items:S.filter(s=>s.dow===i)}))), fOpt);
+    $('#feel-rest').innerHTML = hBars(grpRows([0,1,2,3].map(r=>({label: r<3 ? `${r} jour${r>1?'s':''}` : '3 jours et +', items:S.filter(s=>s.rest!=null && (r<3 ? s.rest===r : s.rest>=3))}))), fOpt);
+    $('#feel-tag').innerHTML = hBars(grpRows(TAGS.map(t=>({label:t, items:S.filter(s=>s.tag===t)}))), fOpt);
+    const mm = new Map(); S.forEach(s=>{ const d=new Date(s.t), k = days<=120 ? monday(s.t)+3*DAY : Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 15); if(!mm.has(k)) mm.set(k,[]); mm.get(k).push(s.feel); });
+    const pts = [...mm.entries()].map(([k,a])=>({x:k, v:avg(a), tip:`${days<=120?'Semaine du '+fmtS(k-3*DAY):MOIS_L[new Date(k).getUTCMonth()]+' '+new Date(k).getUTCFullYear()} : ${nf(avg(a),2)} / 5 (${a.length} séances)`}));
+    document.querySelector('#t-feel .grid2:nth-of-type(2) .card:last-child h3').textContent = days<=120 ? 'Sensation moyenne par semaine' : 'Sensation moyenne par mois';
+    $('#feel-month').innerHTML = lineChart(pts, {w:420, h:220, yMin:1, trend: pts.map((p,i)=>({x:p.x, v:avg(pts.slice(Math.max(0,i-2),i+3).map(q=>q.v))})), fmt:v=>nf(v,1)});
+  }
+  renderAnecdotes(S, weeks, feelAvg, days);
+}
+
+/* ---- Heatmap ---- */
+function heatSvg(from, to, big) {
+  const cs = big ? 22 : 12, g = big ? 4 : 3, L = 30, T = 18;
+  const start = monday(from), nW = Math.ceil((to - start + DAY)/(7*DAY));
+  const W = L + nW*(cs+g), H = T + 7*(cs+g);
+  let s = `<svg viewBox="0 0 ${W} ${H}" style="max-width:${W*(big?1.4:1.6)}px;min-width:${Math.min(W,620)}px">`;
+  [0,2,4,6].forEach(d=> s += `<text x="${L-6}" y="${T + d*(cs+g) + cs - 2}" text-anchor="end">${JOURS[d]}</text>`);
+  let lastCol = -9, lastM = -1;
+  for (let i=0;i<nW;i++) {
+    const firstDay = Math.max(from, start + i*7*DAY), m = new Date(firstDay).getUTCMonth();
+    if (m !== lastM && i - lastCol >= 3) { s += `<text x="${L+i*(cs+g)}" y="${T-6}">${MOIS[m]}</text>`; lastCol = i; }
+    lastM = m;
+    for (let d=0; d<7; d++) {
+      const t = start + (i*7+d)*DAY; if (t < from || t > to) continue;
+      const se = byDay.get(t), x = L + i*(cs+g), y = T + d*(cs+g);
+      const tipTxt = se ? `${fmt(t)}\n${se.tag} · sensation ${se.feel}/5${se.note?'\n« '+se.note+' »':''}` : `${fmt(t)}\nRepos`;
+      s += `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="${big?4:2.5}" fill="${se?'var(--accent)':'var(--cell-empty)'}" ${se&&se.note?`stroke="var(--series-2)" stroke-width="2"`:''} data-tip="${esc(tipTxt)}" data-day="${t}" style="cursor:${se?'pointer':'default'}"/>`;
+      if (big) s += `<text x="${x+cs/2}" y="${y+cs/2+4}" text-anchor="middle" style="font-size:10px;fill:${se?'var(--accent-ink)':'var(--text-secondary)'};pointer-events:none">${new Date(t).getUTCDate()}</text>`;
+    }
+  }
+  return s + '</svg>';
+}
+function renderHeat(from, to, days) {
+  let html = '';
+  if (days > 400) {
+    for (let y = new Date(from).getUTCFullYear(); y <= new Date(to).getUTCFullYear(); y++) {
+      const a = Math.max(from, Date.UTC(y,0,1)), b = Math.min(to, Date.UTC(y,11,31));
+      const n = sessions.filter(s=>s.t>=a && s.t<=b).length;
+      html += `<div class="heat-year"><div class="yl">${y} <span class="sub">· ${n} séances</span></div>${heatSvg(a, b)}</div>`;
+    }
+  } else html = heatSvg(from, to, days <= 100);
+  const hs = $('#heat'); hs.innerHTML = html;
+  requestAnimationFrame(() => { hs.scrollLeft = hs.scrollWidth; });
+}
+function showDetail(t) {
+  const s = t && byDay.get(t);
+  if (!s) { $('#detail').innerHTML = '<span class="sub">Aucune séance sur cette période.</span>'; return; }
+  $('#detail').innerHTML = `<b>${fmt(t)}</b> <span class="pill" style="border-color:${TAGCOL[s.tag]}">${s.tag}</span><span class="pill">Sensation ${s.feel}/5</span>${s.rest!=null?`<span class="pill">${s.rest} j de repos avant</span>`:''}
+    <ul>${s.cardio?`<li>${s.cardio.type==='Rameur'?'🚣':'🏃'} ${s.cardio.label} ${Math.round(s.cardio.km*1000)} m en ${s.cardio.min} min</li>`:''}${s.ex.map(e=>`<li>${e.n} ${e.w?e.w+' kg × '+e.sets:'× '+e.sets} séries</li>`).join('')}</ul>${s.note?`<div class="note warn">📝 Remarque : « ${esc(s.note)} »</div>`:''}`;
+}
+$('#heat').addEventListener('click', e=>{ const r=e.target.closest('[data-day]'); if (r) showDetail(+r.dataset.day); });
+
+/* ---- Régularité ---- */
+function renderReg(S, from, to, weeks) {
+  const g = GRAN; let d;
+  if (g==='week') d = weeks.map(x=>({label: fmtS(x.w).slice(0,5), v:x.n, tip:`Semaine du ${fmtS(x.w)} : ${x.n} séance(s)`}));
+  else {
+    const map = new Map();
+    const key = t => { const dd = new Date(t), y = dd.getUTCFullYear(), m = dd.getUTCMonth();
+      if (g==='year') return [String(y), String(y)];
+      if (g==='quarter') return [`${y}-${Math.floor(m/3)}`, `T${Math.floor(m/3)+1} ${String(y).slice(2)}`];
+      return [`${y}-${String(m+1).padStart(2,'0')}`, `${MOIS[m]} ${String(y).slice(2)}`]; };
+    for (let t = from; t <= to; t += DAY) { const [k,l] = key(t); if (!map.has(k)) map.set(k, {label:l, v:0}); }
+    S.forEach(s=>{ map.get(key(s.t)[0]).v++; });
+    d = [...map.values()].map(x=>({...x, tip:`${x.label} : ${x.v} séances`}));
+  }
+  $('#reg-chart').innerHTML = barChart(d, {h: 240, valueLabels: true});
+  $('#reg-sub').textContent = {year:'Par année.', quarter:'Par trimestre.', month:'Par mois.', week:'Par semaine (du lundi au dimanche).'}[g] + ' Les périodes partielles (début et fin) sont comptées telles quelles.';
+}
+$('#reg-gran').addEventListener('click', e=>{ const b=e.target.closest('button'); if (b){ GRAN = b.dataset.g; renderAll(); } });
+
+/* ---- Tags empilés ---- */
+function renderTagStack(S, days) {
+  if (!S.length) { $('#tag-stack').innerHTML = EMPTY; return; }
+  const byQ = days > 400, qs = new Map();
+  S.forEach(s=>{ const d=new Date(s.t), k = byQ ? `T${Math.floor(d.getUTCMonth()/3)+1} ${String(d.getUTCFullYear()).slice(2)}` : `${MOIS[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`; if(!qs.has(k)) qs.set(k, Object.fromEntries(TAGS.map(t=>[t,0]))); qs.get(k)[s.tag]++; });
+  const rows = [...qs.entries()], W=720, H=240, L=34, B=24, T=10, max = Math.max(...rows.map(([,o])=>sum(TAGS.map(t=>o[t]))))*1.1;
+  const bw = (W-L)/rows.length, gap = Math.min(bw*.3, 14), y = v => T+(H-T-B)*(1-v/max);
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  niceTicks(max,4).forEach(v=> s += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`);
+  rows.forEach(([k,o],i)=>{ let acc=0; const x=L+i*bw+gap/2, w=bw-gap, tot = sum(TAGS.map(t=>o[t]));
+    TAGS.forEach(t=>{ const v=o[t]; if(!v) return; const y1=y(acc+v), h=y(acc)-y1; s += `<rect x="${x}" y="${y1}" width="${w}" height="${Math.max(0,h-2)}" fill="${TAGCOL[t]}" ${acc+v===tot?'rx="3"':''}/>`; acc+=v; });
+    s += `<text x="${x+w/2}" y="${H-6}" text-anchor="middle">${k}</text><rect class="hit" x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" data-tip="${esc(k+'\n'+TAGS.map(t=>t+' : '+o[t]).join('\n'))}"/>`; });
+  $('#tag-stack').innerHTML = s + `<line x1="${L}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--text-secondary)" stroke-opacity=".5"/></svg>`;
+}
+
+/* ---- Progression ---- */
+const PR = 'Tirage horizontal poulie haute';
+let EXSEL = PR;
+function renderProg(S) {
+  const names = [...new Set(S.flatMap(s=>s.ex.filter(e=>e.w).map(e=>e.n)))].sort();
+  if (!names.includes(EXSEL) && names.length) EXSEL = names[0];
+  $('#ex-select').innerHTML = names.map(n=>`<option ${n===EXSEL?'selected':''}>${n}</option>`).join('');
+  const pts = S.flatMap(s=>s.ex.filter(e=>e.n===EXSEL).map(e=>({x:s.t, v:e.w, tip:`${fmtS(s.t)} : ${e.w} kg × ${e.sets} séries`})));
+  const trend = pts.map((p,i)=>({x:p.x, v:avg(pts.slice(Math.max(0,i-4), i+5).map(q=>q.v))}));
+  $('#prog-chart').innerHTML = lineChart(pts, {trend, fmt:v=>Math.round(v)+' kg'});
+}
+$('#ex-select').onchange = e => { EXSEL = e.target.value; renderAll(); };
+let CTYPE = 'Rameur', CMET = 'dist';
+function renderCardio(S) {
+  const C = S.filter(s=>s.cardio && s.cardio.type===CTYPE);
+  const row = CTYPE==='Rameur';
+  const pace = s => row ? s.cardio.min*60/(s.cardio.km*2) : s.cardio.min*60/s.cardio.km;   // s / 500 m (rameur) ou s / km (course)
+  const totKm = sum(C.map(s=>s.cardio.km)), totMin = sum(C.map(s=>s.cardio.min));
+  $('#cardio-kpis').innerHTML = C.length ? `<span><b>${C.length}</b>séances</span><span><b>${nf(totKm, 1)} km</b>cumulés</span><span><b>${Math.round(totMin/60)} h ${String(totMin%60).padStart(2,'0')}</b>au total</span><span><b>${mmss(avg(C.map(pace)))}</b>allure moyenne ${row?'/ 500 m':'/ km'}</span><span><b>${nf(Math.max(...C.map(s=>s.cardio.km)),2)} km</b>plus longue séance</span>` : '';
+  const pts = C.map(s=>({x:s.t, v: CMET==='dist' ? s.cardio.km*1000 : pace(s), tip:`${fmtS(s.t)} · ${s.cardio.label}\n${Math.round(s.cardio.km*1000)} m en ${s.cardio.min} min · ${mmss(pace(s))} ${row?'/ 500 m':'/ km'}`}));
+  const trend = pts.map((p,i)=>({x:p.x, v:avg(pts.slice(Math.max(0,i-6),i+7).map(q=>q.v))}));
+  $('#cardio-chart').innerHTML = lineChart(pts, {h:240, trend, fmt: CMET==='dist' ? v=>Math.round(v)+' m' : mmss});
+  $('#cardio-note').textContent = CMET==='dist' ? 'Distance par séance.' : `Allure en min ${row?'pour 500 m':'par km'} : plus bas = plus rapide.${row?'':' Le tapis et la course extérieure sont regroupés.'}`;
+}
+$('#cardio-type').addEventListener('click', e=>{ const b=e.target.closest('button'); if (b){ CTYPE = b.dataset.c; segOn($('#cardio-type'), b); renderAll(); } });
+$('#cardio-m').addEventListener('click', e=>{ const b=e.target.closest('button'); if (b){ CMET = b.dataset.m; segOn($('#cardio-m'), b); renderAll(); } });
+
+/* ---- Anecdotes (sur la période) ---- */
+function renderAnecdotes(S, weeks, feelAvg, days) {
+  if (S.length < 5) { $('#anecdotes').innerHTML = '<div class="sub">Pas assez de séances sur cette période pour des anecdotes.</div>'; return; }
+  const A = [];
+  const dows = JOURS_L.map((j,i)=>({j, it:S.filter(s=>s.dow===i)})).filter(x=>x.it.length>=5).map(x=>({...x, v:avg(x.it.map(s=>s.feel))})).sort((a,b)=>b.v-a.v);
+  if (dows.length) A.push(['📆', `Votre meilleur jour : <b>${dows[0].j}</b>, avec ${nf(dows[0].v,2)} / 5 de sensation moyenne (${dows[0].v>=feelAvg?'+':''}${nf(dows[0].v-feelAvg,2)} par rapport à votre moyenne).`, `Sur ${dows[0].it.length} séances`]);
+  const mo = new Map(); S.forEach(s=>{const d=new Date(s.t),k=d.getUTCFullYear()*12+d.getUTCMonth(); mo.set(k,(mo.get(k)||0)+1);});
+  const [bk, bv] = [...mo.entries()].sort((a,b)=>b[1]-a[1])[0];
+  A.push(['🏃', `Votre mois le plus chargé : <b>${MOIS_L[bk%12]} ${Math.floor(bk/12)}</b>, avec ${bv} séances.`, 'Comptage']);
+  let best=0,cur=0,end=null; weeks.forEach(x=>{ if (x.n>=1){cur++; if(cur>best){best=cur;end=x.w;}} else cur=0; });
+  A.push(['🔥', `Votre plus longue série : <b>${best} semaine(s)</b> d'affilée avec au moins une séance${end?`, jusqu'à la semaine du ${fmtS(end)}`:''}.`, 'Semaines du lundi au dimanche']);
+  const gap = S.reduce((b,s)=>s.rest!=null && s.rest>b.rest ? s : b, {rest:-1});
+  if (gap.rest > 0) A.push(['😴', `Votre plus longue pause : <b>${gap.rest} jours</b>, avant la séance du ${fmtS(gap.t)}. Sensation au retour : ${gap.feel}/5.`, 'Écart entre deux séances']);
+  const r0 = S.filter(s=>s.rest===0), r1 = S.filter(s=>s.rest===1);
+  if (r0.length>=3 && r1.length>=3) A.push(['⚖️', `Après <b>1 jour de repos</b>, vos séances sont notées ${nf(avg(r1.map(s=>s.feel)),2)} / 5, contre ${nf(avg(r0.map(s=>s.feel)),2)} / 5 sans repos.`, `Petits échantillons (${r1.length} et ${r0.length} séances) : prudence`]);
+  const row = sum(S.filter(s=>s.cardio&&s.cardio.type==='Rameur').map(s=>s.cardio.km)), run = sum(S.filter(s=>s.cardio&&s.cardio.type==='Course').map(s=>s.cardio.km));
+  A.push(['🚣', `Vous avez ramé <b>${nf(row,0)} km</b> et couru <b>${nf(run,0)} km</b>, soit ${nf((row+run)/42.195,1)} marathon(s) en échauffement.`, 'Somme des distances de cardio']);
+  const tagF = TAGS.map(t=>({t, it:S.filter(s=>s.tag===t)})).filter(x=>x.it.length>=5).map(x=>({...x, v:avg(x.it.map(s=>s.feel))})).sort((a,b)=>b.v-a.v);
+  if (tagF.length>1) A.push(['🏷️', `Les séances <b>${tagF[0].t}</b> sont les mieux notées (${nf(tagF[0].v,2)} / 5), les séances ${tagF.at(-1).t} les moins bien (${nf(tagF.at(-1).v,2)}).`, 'Corrélation, pas causalité']);
+  const rare = JOURS_L.map((j,i)=>({j, n:S.filter(s=>s.dow===i).length})).sort((a,b)=>a.n-b.n)[0];
+  A.push(['🗓️', `Votre jour le plus rare : le <b>${rare.j}</b> (${rare.n} séance${rare.n>1?'s':''} sur la période).`, 'Comptage par jour']);
+  $('#anecdotes').innerHTML = A.map(([k,p,src])=>`<div class="anec"><div class="k">${k}</div><p>${p}</p><div class="src">${src}</div></div>`).join('');
+}
+
+/* =====================  CITATIONS  ===================== */
+const QUOTES = [
+  ['You do not rise to the level of your goals. You fall to the level of your systems.', 'James Clear, Atomic Habits'],
+  ['Every action you take is a vote for the type of person you wish to become.', 'James Clear, Atomic Habits'],
+  ['Never miss twice.', 'James Clear'],
+  ['We are what we repeatedly do.', 'Will Durant'],
+  ['The secret of getting ahead is getting started.', 'Mark Twain (attributed)'],
+];
+const qi = Math.floor(Math.random()*QUOTES.length), q = QUOTES[qi], q2 = QUOTES[(qi+1)%QUOTES.length];
+$('#quote1').innerHTML = `<blockquote>“${q[0]}”</blockquote><cite>— ${q[1]}</cite>`;
+$('#quote2').innerHTML = `<blockquote>“${q2[0]}”</blockquote><cite>— ${q2[1]}</cite>`;
+
+/* Démarrage : 12 derniers mois */
+$('#f-preset [data-p="12"]').click();
+addEventListener('load', () => { const hs = $('#heat'); hs.scrollLeft = hs.scrollWidth; });
+</script>
+</body>
+</html>
