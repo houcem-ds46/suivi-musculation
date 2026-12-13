@@ -1,5 +1,26 @@
 # 🏋️ Suivi musculation
 
+## 📓 Pourquoi cette application ?
+
+Au fil de ma pratique de la musculation, j'ai pris l'habitude de tenir un carnet d'entraînement directement dans une note sur mon téléphone. Ce fichier rassemble aujourd'hui des centaines de séances, toutes écrites selon le même format :
+
+```
+05/01/2026
+Rameur 1500m 6min
+Tirage horizontal poulie haute 40kg×4 (10rep)
+Pull ups ×3
+Super set
+* triceps extension poulie haute 25kg×2 20kg×1
+* facepull 30kg×3
+Sensation 4/5
+```
+
+Chaque séance commence par sa date, suivie des exercices avec leurs charges et leurs séries. Elle se termine par une **note de sensation** de 1 à 5 : un 5 veut dire que je me suis senti super bien, un 1 que la séance a été difficile.
+
+Cette note est précieuse, mais impossible à relire d'un coup d'œil : suis-je régulier ? Est-ce que je progresse ? Quels jours me réussissent le mieux ? J'ai donc créé cette application pour **transformer mon carnet en tableau de bord, sans jamais envoyer mes données nulle part**. Elle peut servir à toute personne qui note ses séances de la même façon.
+
+---
+
 **Transformez le journal de séances de vos notes de téléphone en tableau de bord, sans rien envoyer à personne.**
 
 Vous notez déjà vos séances à la main ? Collez la note dans la page : en quelques secondes, vous voyez votre régularité, vos progrès et vos points forts. Pas de compte, pas d'inscription, pas de serveur.
