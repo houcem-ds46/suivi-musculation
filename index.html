@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Aucune requête réseau possible : tout reste dans ce navigateur. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#257de0">
+<title>Suivi musculation</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%8B%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🏋️ Suivi musculation</h1>
+      <div class="sub" id="period">Collez votre journal pour commencer.</div>
+    </div>
+    <div class="privacy">🔒 <span>Données <b>stockées uniquement dans ce navigateur</b> · rien n'est envoyé</span></div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-t="import">📥 Import</button>
+    <button data-t="overview" class="on">📅 Vue d'ensemble</button>
+    <button data-t="regular">📊 Régularité</button>
+    <button data-t="badges">🏅 Badges</button>
+    <button data-t="tags">🏷️ Tags</button>
+    <button data-t="progress">📈 Progression</button>
+    <button data-t="feel">💡 Sensations &amp; stats</button>
+  </nav>
+
+  <!-- Filtre de période : s'applique à toute la page -->
+  <div class="filterbar" id="filterbar">
+    <span class="fl">Période</span>
+    <div class="seg" id="f-preset">
+      <button data-p="3">3 mois</button><button data-p="6">6 mois</button><button data-p="12" class="on">12 mois</button><button data-p="all">Tout</button>
+    </div>
+    <select id="f-year" aria-label="Année"><option value="">Année…</option></select>
+    <span class="custom" id="f-custom">du <input type="date" id="f-from" aria-label="Du"> au <input type="date" id="f-to" aria-label="Au"></span>
+    <span class="summary" id="f-summary"></span>
+  </div>
+
+  <div class="card onboard hidden" id="onboard">
+    <div class="big">📋</div>
+    <h2>Aucun journal pour l'instant</h2>
+    <p>Copiez le texte de votre note de téléphone et collez-le dans l'onglet <b>Import</b>. Il est lu sur place et conservé uniquement dans ce navigateur.</p>
+    <p><button class="btn primary" id="go-import">📥 Aller à l'import</button> <button class="btn" id="try-sample">🧪 Essayer avec un exemple fictif</button></p>
+  </div>
+
+  <!-- ============ IMPORT ============ -->
+  <section class="tab" id="t-import">
+    <div class="card">
+      <div class="card-head"><div><h2>Collez votre journal</h2><div class="sub">Copiez tout le texte de votre note et collez-le ici. Il est relu à chaque modification et conservé dans ce navigateur.</div></div></div>
+      <textarea id="journal" spellcheck="false" placeholder="Journal sport 1&#10;&#10;05/01/2026&#10;Rameur 1500m 6min&#10;Tirage horizontal poulie haute 40kg×4 (10rep)&#10;Pull ups ×3&#10;Sensation 4/5"></textarea>
+      <div class="toolbar" style="margin-top:10px;margin-bottom:0">
+        <button class="btn primary" id="btn-paste">📋 Coller depuis le presse-papiers</button>
+        <button class="btn" id="btn-file">📄 Importer un fichier .txt</button>
+        <input type="file" id="file" accept=".txt,.md,text/plain">
+        <button class="btn" id="btn-sample">🧪 Exemple fictif</button>
+        <span class="status" id="status"></span>
+        <span style="flex:1"></span>
+        <button class="btn danger" id="btn-clear">🗑️ Effacer mes données</button>
+      </div>
+    </div>
+    <div class="kpis" id="imp-kpis"></div>
+    <div class="card">
+      <div class="card-head"><div><h2>Contrôles de cohérence</h2><div class="sub">Cliquez sur une alerte pour voir la ligne concernée dans votre texte. Ils portent toujours sur tout le journal.</div></div>
+        <div class="seg" id="alert-filter"><button class="on" data-l="">Toutes</button><button data-l="e">🔴 Erreurs</button><button data-l="w">🟠 À vérifier</button><button data-l="i">🔵 Infos</button></div></div>
+      <ul class="alerts" id="alerts"></ul>
+      <div class="alerts-more" id="alerts-more"></div>
+    </div>
+  </section>
+
+  <!-- ============ OVERVIEW ============ -->
+  <section class="tab on" id="t-overview">
+    <div class="kpis" id="ov-kpis"></div>
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Calendrier d'entraînement</h2><div class="sub">Une case = un jour. Cliquez sur un jour pour voir la séance.</div></div>
+        <div class="legend">
+          <span><i style="background:var(--cell-empty)"></i>Repos</span>
+          <span><i style="background:var(--accent)"></i>Séance</span>
+          <span><i style="background:var(--accent);outline:2px solid var(--series-2);outline-offset:-2px"></i>Avec remarque</span>
+        </div>
+      </div>
+      <div class="sub" id="heat-sub" style="margin-bottom:6px"></div>
+      <div class="heat-scroll" id="heat"></div>
+      <div class="detail" id="detail"></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>🏅 Badges obtenus sur la période · prochain objectif</h3><div class="badges" id="ov-badges"></div></div>
+      <div class="card"><h3>🎯 Objectif 2 séances / semaine</h3><div id="ov-goal"></div><div class="note" id="ov-goal-note"></div></div>
+    </div>
+    <div class="card quote" id="quote1"></div>
+  </section>
+
+  <!-- ============ REGULARITY ============ -->
+  <section class="tab" id="t-regular">
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Nombre de séances</h2><div class="sub" id="reg-sub"></div></div>
+        <div class="seg" id="reg-gran"><button data-g="year">Année</button><button data-g="quarter">Trimestre</button><button data-g="month">Mois</button><button data-g="week">Semaine</button></div>
+      </div>
+      <div id="reg-chart"></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Séances par jour de la semaine</h3><div id="reg-dow"></div></div>
+      <div class="card"><h3>Objectif 2 séances / semaine</h3><div id="reg-goal"></div><div class="note" id="reg-goal-note"></div></div>
+    </div>
+  </section>
+
+  <!-- ============ BADGES ============ -->
+  <section class="tab" id="t-badges">
+    <div class="card">
+      <div class="card-head"><div><h2>Mes badges, du plus récent au plus ancien</h2><div class="sub" id="badge-sub"></div></div></div>
+      <div class="badges" id="badges"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>🔒 À débloquer</h2><div class="sub">Classés du plus proche au plus lointain.</div></div></div>
+      <div class="badges" id="badges-locked"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAGS ============ -->
+  <section class="tab" id="t-tags">
+    <div class="grid2">
+      <div class="card"><h3>Répartition des séances</h3><div id="tag-share"></div></div>
+      <div class="card"><h3>Que faites-vous après une séance… ?</h3><div id="tag-matrix"></div><div class="note" id="tag-note"></div></div>
+    </div>
+    <div class="card"><div class="card-head"><div><h2>Évolution des tags</h2><div class="sub">Tag déduit automatiquement des exercices de la séance.</div></div><div class="legend" id="tag-legend"></div></div><div id="tag-stack"></div></div>
+  </section>
+
+  <!-- ============ PROGRESSION ============ -->
+  <section class="tab" id="t-progress">
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Charge maximale par séance</h2><div class="note warn">⚠️ Indicatif : les machines, les prises et les salles diffèrent.</div></div>
+        <select id="ex-select" aria-label="Exercice"></select>
+      </div>
+      <div id="prog-chart"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Cardio</h2><div class="sub">Rameur et course à pied (tapis ou extérieur) sont suivis séparément.</div></div>
+        <div class="toolbar" style="margin:0">
+          <div class="seg" id="cardio-type"><button class="on" data-c="Rameur">🚣 Rameur</button><button data-c="Course">🏃 Course à pied</button></div>
+          <div class="seg" id="cardio-m"><button class="on" data-m="dist">Distance</button><button data-m="pace">Allure</button></div>
+        </div>
+      </div>
+      <div class="mini-kpis" id="cardio-kpis"></div>
+      <div id="cardio-chart"></div>
+      <div class="note" id="cardio-note"></div>
+    </div>
+    <div class="card"><h3>🏆 Meilleures charges sur la période (indicatives)</h3><table id="pr-table"></table></div>
+  </section>
+
+  <!-- ============ FEEL & STATS ============ -->
+  <section class="tab" id="t-feel">
+    <div class="grid2">
+      <div class="card"><h3>Sensation moyenne par jour de la semaine</h3><div id="feel-dow"></div><div class="note">⚠︎ = moins de 15 séances : résultat peu fiable.</div></div>
+      <div class="card"><h3>Sensation selon le nombre de jours de repos avant la séance</h3><div id="feel-rest"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Sensation moyenne par type de séance</h3><div id="feel-tag"></div></div>
+      <div class="card"><h3 id="feel-month-title">Sensation moyenne par mois</h3><div id="feel-month"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>🔍 Anecdotes et tendances</h2><div class="sub">Calculées sur la période choisie. Ce sont des tendances observées, pas des causes.</div></div></div>
+      <div class="anecdotes" id="anecdotes"></div>
+    </div>
+    <div class="card quote" id="quote2"></div>
+  </section>
+
+  <footer>Application personnelle, sans serveur : votre journal n'est jamais envoyé. <a href="https://github.com/houcem-ds46/suivi-musculation" rel="noopener noreferrer">Code source</a></footer>
+</div>
+<div id="tip"></div>
+
+<script src="js/exercises.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/quotes.js"></script>
+<script src="js/sample.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

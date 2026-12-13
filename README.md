@@ -19,8 +19,16 @@ Vous collez votre journal, et la page affiche :
 
 ## Utilisation
 
-- **Sur PC** : ouvrez `index.html` dans votre navigateur.
-- **Sur téléphone** : ouvrez la page GitHub Pages du projet, puis collez le journal depuis vos notes.
+👉 **https://houcem-ds46.github.io/suivi-musculation/**
+
+1. Ouvrez le lien (sur téléphone ou sur PC).
+2. Onglet **Import** : collez tout le texte de votre note (ou importez un fichier `.txt`).
+3. Les autres onglets se remplissent. Le journal reste enregistré dans ce navigateur : la prochaine fois, il suffit de recoller la note mise à jour.
+
+Sans connexion, vous pouvez aussi ouvrir `index.html` directement depuis le dossier du projet.
+Le bouton **🧪 Exemple fictif** permet d'essayer l'outil sans vos données. **🗑️ Effacer mes données** supprime le journal de ce navigateur.
+
+Chaque navigateur garde sa propre copie : le journal collé sur le téléphone n'est pas visible sur le PC, et inversement.
 
 ## Format du journal
 
@@ -39,7 +47,7 @@ Sensation 4/5
 
 ## Développement
 
-Le projet n'a aucune dépendance et aucune étape de compilation.
+Le projet n'a aucune dépendance et aucune étape de compilation : HTML, CSS et JavaScript simples (`index.html`, `css/`, `js/`).
 
 Lancer les tests :
 ```powershell

@@ -22,7 +22,9 @@ js/parser.js          texte → séances + alertes (pur, sans DOM)
 js/stats.js           agrégations, semaines ISO, séries, badges, anecdotes (pur, sans DOM)
 js/charts.js          graphiques SVG faits main
 js/quotes.js          citations courtes en anglais, attribuées
-js/app.js             onglets, import, localStorage, rendu
+js/sample.js          journal d'exemple FICTIF généré au chargement (bouton « Exemple fictif »)
+js/app.js             onglets, import, localStorage, filtre de période, rendu
+maquette/index.html   maquette v2 validée (données fictives), conservée comme référence
 tests/*.test.js       tests node --test
 .githooks/pre-commit  garde-fou anti-données
 ```
@@ -90,7 +92,11 @@ git config core.hooksPath .githooks
 ```
 Pour lancer l'application : ouvrir `index.html` dans un navigateur.
 
-## Feuille de route
+## Publication
+- GitHub Pages : branche `main`, dossier racine → https://houcem-ds46.github.io/suivi-musculation/
+- Tester en local : ouvrir `index.html` (fonctionne en `file://`) ; `node --test tests/` avant chaque commit.
+
+## Feuille de route (étapes 0 à 7 faites le 13/12/2026)
 0. Mise en place : dépôt, `.gitignore`, hook, CLAUDE.md, README ; ancien prototype déplacé dans `_ancien-prototype/`.
 1. Maquette avec données fictives, à faire valider par l'utilisateur.
 2. Parser et contrôles de cohérence, avec tests.
