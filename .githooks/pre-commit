@@ -1,0 +1,36 @@
+#!/bin/sh
+# Garde-fou : bloque un commit qui contiendrait un vrai journal de séances.
+# Le dépôt est public ; seules les données fictives de tests/fixtures/ sont autorisées.
+# Activation : git config core.hooksPath .githooks
+
+status=0
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+
+for f in $files; do
+  case "$f" in
+    tests/fixtures/*) continue ;;
+  esac
+
+  # 1. Noms de fichiers interdits
+  case "$f" in
+    journal*|*/journal*|_ancien-prototype/*)
+      echo "BLOQUÉ : '$f' ressemble à un fichier de données personnelles."
+      status=1
+      continue ;;
+  esac
+
+  # 2. Contenu qui ressemble à un journal (plusieurs dates + plusieurs sensations)
+  content=$(git show ":$f" 2>/dev/null) || continue
+  dates=$(printf '%s\n' "$content" | grep -cE '^[[:space:]#]*[0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4}')
+  feels=$(printf '%s\n' "$content" | grep -ciE 'sensations?[[:space:]:]*[0-5]')
+  if [ "$dates" -ge 3 ] && [ "$feels" -ge 3 ]; then
+    echo "BLOQUÉ : '$f' contient $dates dates et $feels sensations : cela ressemble à un vrai journal."
+    echo "         Les données de test doivent être fictives et placées dans tests/fixtures/."
+    status=1
+  fi
+done
+
+if [ $status -ne 0 ]; then
+  echo "Commit annulé pour protéger vos données (voir CLAUDE.md, section Confidentialité)."
+fi
+exit $status
