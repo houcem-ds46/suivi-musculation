@@ -1,5 +1,9 @@
 # 🏋️ Suivi musculation
 
+<p align="center">
+  <img src="docs/img/hero.webp" alt="Un pratiquant note sa séance dans son journal d'entraînement, en salle de sport" width="820">
+</p>
+
 ## 📓 Pourquoi cette application ?
 
 Au fil de ma pratique de la musculation, j'ai pris l'habitude de tenir un carnet d'entraînement directement dans une note sur mon téléphone. Ce fichier rassemble aujourd'hui des centaines de séances, toutes écrites selon le même format :
